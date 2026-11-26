@@ -52,5 +52,7 @@ El repositorio está organizado en carpetas independientes para cada laboratorio
   * **EKF-SLAM en Python:** Estimación simultánea en línea de la trayectoria del robot y las coordenadas de balizas desconocidas en el espacio de trabajo.
   * **Pipeline Real en ROS 2 (Jazzy Jalisco):** Despliegue de Cartographer y simulación con TurtleBot3 Burger en Gazebo Harmonic, sincronización temporal con `/clock`, monitoreo del grafo de transformaciones (`/tf`, `map` $\rightarrow$ `odom` $\rightarrow$ `base_footprint`) y exportación de submapas de ocupación.
 
+- **[Proyecto final]:*
+* https://drive.google.com/drive/folders/12S--xZL9RjLOrPM0f4gxqLv2TLQ2qIDj?usp=sharing
 ### 🚀 Próximos laboratorios (En desarrollo)
 - **[Laboratorio 7](./Laboratorio_7):** *[Espacio reservado para el próximo laboratorio.]*
