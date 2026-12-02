@@ -1,9 +1,10 @@
-# Laboratorio de Robótica Móvil: Modelado, Control y Navegación en ROS 2
+# Laboratorio 6: Localización, Estimación con EKF y SLAM
 
-Repositorio oficial que recopila el desarrollo práctico e informes de laboratorio sobre modelado cinemático, control en lazo cerrado, SLAM y navegación autónoma de robots móviles utilizando Python, ROS 2 (Jazzy) y Gazebo.
+Práctica enfocada en localización por odometría, Filtro de Kalman Extendido (EKF) con y sin *landmarks*, EKF-SLAM y pipeline de SLAM con Cartographer en ROS 2 Jazzy.
 
-## 🚀 Contenido del Repositorio
-- **Cinemática y control (Guía 4):** Implementación de modelos tipo bicicleta y tracción diferencial (`go_to_goal`, evasión reactiva y seguimiento de trayectorias *Pure Pursuit*).
-- **Mapeo y localización (SLAM):** Construcción de mapas de ocupación mediante Cartographer con el robot TurtleBot3 Burger.
-- **Navegación autónoma (Nav2):** Configuración de mapas de costo, servidores globales/locales, AMCL y gestión de acciones autónomas.
+## Contenido principal
+- **Odometría y EKF:** Propagación de incertidumbre (*dead reckoning*), estimación con EKF y corrección mediante observaciones de *landmarks* (*RangeBearingSensor*).
+- **EKF-SLAM y ROS 2:** Estimación simultánea de pose y mapa, y configuración de paquete `localization_lab` con Cartographer, Gazebo y RViz2.
 
+## Autores
+Juan Simón Jaramillo Henao y Rafael Montoya Pineda — Universidad Nacional de Colombia, Sede Manizales.
