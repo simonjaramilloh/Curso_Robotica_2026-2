@@ -1,9 +1,10 @@
-# Laboratorio de Robótica Móvil: Modelado, Control y Navegación en ROS 2
+# Laboratorio 4: Modelado Cinemático y Control en Lazo Cerrado
 
-Repositorio oficial que recopila el desarrollo práctico e informes de laboratorio sobre modelado cinemático, control en lazo cerrado, SLAM y navegación autónoma de robots móviles utilizando Python, ROS 2 (Jazzy) y Gazebo.
+Práctica sobre cinemática de vehículos no holonómicos (modelo bicicleta y diferencial), leyes de control en Python y despliegue en Gazebo con ROS 2 (TurtleBot3 Burger).
 
-## 🚀 Contenido del Repositorio
-- **Cinemática y control (Guía 4):** Implementación de modelos tipo bicicleta y tracción diferencial (`go_to_goal`, evasión reactiva y seguimiento de trayectorias *Pure Pursuit*).
-- **Mapeo y localización (SLAM):** Construcción de mapas de ocupación mediante Cartographer con el robot TurtleBot3 Burger.
-- **Navegación autónoma (Nav2):** Configuración de mapas de costo, servidores globales/locales, AMCL y gestión de acciones autónomas.
+## Contenido principal
+- **Modelado en Python:** Modelo cinemático tipo bicicleta, análisis del Centro Instantáneo de Rotación (ICR) y controladores *ir a un punto*, *seguimiento de línea* y *Pure Pursuit*.
+- **Control en ROS 2 y Gazebo:** Teleoperación (`turtlebot3_teleop`) y nodo de control proporcional `go_to_goal` suscrito a `/odom` y publicando en `/cmd_vel`.
 
+## Autores
+Juan Simón Jaramillo Henao y Rafael Montoya Pineda — Universidad Nacional de Colombia, Sede Manizales.
