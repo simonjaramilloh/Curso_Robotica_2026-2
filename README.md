@@ -51,8 +51,8 @@ El repositorio está organizado en carpetas independientes para cada laboratorio
   * **Corrección con Landmarks:** Integración de observaciones externas de rango y marcación (*RangeBearingSensor*) y reducción periódica de elipses de incertidumbre mediante innovación.
   * **EKF-SLAM en Python:** Estimación simultánea en línea de la trayectoria del robot y las coordenadas de balizas desconocidas en el espacio de trabajo.
   * **Pipeline Real en ROS 2 (Jazzy Jalisco):** Despliegue de Cartographer y simulación con TurtleBot3 Burger en Gazebo Harmonic, sincronización temporal con `/clock`, monitoreo del grafo de transformaciones (`/tf`, `map` $\rightarrow$ `odom` $\rightarrow$ `base_footprint`) y exportación de submapas de ocupación.
-
-- **[Proyecto final]:*
-* https://drive.google.com/drive/folders/12S--xZL9RjLOrPM0f4gxqLv2TLQ2qIDj?usp=sharing
-### 🚀 Próximos laboratorios (En desarrollo)
-- **[Laboratorio 7](./Laboratorio_7):** *[Espacio reservado para el próximo laboratorio.]*
+- **[Laboratorio 7](https://github.com/simonjaramilloh/Curso_Robotica_2026-2/tree/Laboratorio_7): Cinemática de Manipuladores Robóticos (2R).**
+  * **Cinemática Directa y Espacio de Trabajo:** Formulación mediante transformaciones elementales en $SE(2)$ (`ET2`), evaluación de configuraciones articulares y delimitación de fronteras radiales ($r_{\min}$ y $r_{\max}$).
+  * **Cinemática Inversa:** Resolución geométrica analítica (*codo arriba* y *codo abajo*), validación de alcanzabilidad y cálculo de error de posicionamiento.
+  * **Jacobiano y Singularidades:** Relación entre velocidades articulares y cartesianas, análisis del determinante $\det(J)$ e identificación de configuraciones singulares.
+  * **Generación de Trayectorias:** Interpolación articular suave mediante polinomios de quinto orden (`jtraj`) y contraste entre perfiles articulares y trayectorias cartesianas del efector final[cite: 124, 125, 126, 128, 129, 131, 133, 134, 135].
