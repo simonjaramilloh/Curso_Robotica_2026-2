@@ -55,4 +55,10 @@ El repositorio está organizado en carpetas independientes para cada laboratorio
   * **Cinemática Directa y Espacio de Trabajo:** Formulación mediante transformaciones elementales en $SE(2)$ (`ET2`), evaluación de configuraciones articulares y delimitación de fronteras radiales ($r_{\min}$ y $r_{\max}$).
   * **Cinemática Inversa:** Resolución geométrica analítica (*codo arriba* y *codo abajo*), validación de alcanzabilidad y cálculo de error de posicionamiento.
   * **Jacobiano y Singularidades:** Relación entre velocidades articulares y cartesianas, análisis del determinante $\det(J)$ e identificación de configuraciones singulares.
-  * **Generación de Trayectorias:** Interpolación articular suave mediante polinomios de quinto orden (`jtraj`) y contraste entre perfiles articulares y trayectorias cartesianas del efector final[cite: 124, 125, 126, 128, 129, 131, 133, 134, 135].
+  * **Generación de Trayectorias:** Interpolación articular suave mediante polinomios de quinto orden (`jtraj`) y contraste entre perfiles articulares y trayectorias cartesianas del efector final.
+ 
+- **[Proyecto Final](https://github.com/simonjaramilloh/Curso_Robotica_2026-2/tree/Proyecto_final): Simulación Autónoma de UAV para Inspección de Líneas de 500 kV (STN).**
+  * **Escenario de Transmisión de 500 kV (`stn_500kv.sdf`):** Corredor de 5 torres de 50 m separadas cada 450 m con crucetas, cable de guarda y tres conductores de fase con catenaria real.
+  * **Modelo del Cuadricóptero y Sensores (`autel_evo_max.urdf`):** Dinámica 3D tipo Autel EVO Max 4T con inclinación de chasis (*pitch/roll*), gimbal motorizado, IMU, magnetómetro, GPS, cámara 4T y doble LiDAR.
+  * **Navegación Híbrida y Seguridad Eléctrica (`autel_stn_inspector`):** Despegue/aterrizaje desde tierra, conteo visual de torres, mapeo bilateral con geocerca eléctrica 3D y escudo anticolisión superior.
+  * **Resiliencia ante EMI y Evidencia Multimedia:** Perturbaciones de viento lateral, degradación EMI selectiva con fusión EKF adaptativo y grabación de video compuesto en paralelo con nube LiDAR 3D y telemetría.
