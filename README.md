@@ -1,9 +1,11 @@
-# Laboratorio de Robótica Móvil: Modelado, Control y Navegación en ROS 2
+# Laboratorio 3: Movimiento, Velocidad y Trayectorias en ROS 2
 
-Repositorio oficial que recopila el desarrollo práctico e informes de laboratorio sobre modelado cinemático, control en lazo cerrado, SLAM y navegación autónoma de robots móviles utilizando Python, ROS 2 (Jazzy) y Gazebo.
+Práctica orientada a la integración temporal de velocidad angular, simulación de IMU en ROS 2, generación de perfiles de trayectoria y visualización con TF2 y RViz2.
 
-## 🚀 Contenido del Repositorio
-- **Cinemática y control (Guía 4):** Implementación de modelos tipo bicicleta y tracción diferencial (`go_to_goal`, evasión reactiva y seguimiento de trayectorias *Pure Pursuit*).
-- **Mapeo y localización (SLAM):** Construcción de mapas de ocupación mediante Cartographer con el robot TurtleBot3 Burger.
-- **Navegación autónoma (Nav2):** Configuración de mapas de costo, servidores globales/locales, AMCL y gestión de acciones autónomas.
+## Contenido principal
+- **Integración de orientación:** Integración discreta en Euler y cuaterniones, y nodos `imu_integrator` e `imu_simulator` publicando en `/imu` y `/tf` (`world` $\rightarrow$ `imu_link`).
+- **Trayectorias y SLERP:** Comparación entre trayectorias quíntica y trapezoidal, e interpolación esférica con `Slerp`.
+- **Visualización:** Monitoreo del movimiento angular en RViz2.
 
+## Autores
+Juan Simón Jaramillo Henao y Rafael Montoya Pineda — Universidad Nacional de Colombia, Sede Manizales.
