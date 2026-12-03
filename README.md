@@ -45,7 +45,7 @@ El repositorio está organizado en carpetas independientes para cada laboratorio
   * **Navegación Reactiva y Búsqueda:** Vehículo de Braitenberg, Bug2, A* y Transformada de Distancia.
   * **SLAM:** Mapeo de ocupación con Cartographer.
   * **Navegación Autónoma:** Localización con AMCL, mapas de costo, conductas de recuperación (*recoveries*) y evasión de obstáculos con Nav2.
-- **[Laboratorio 6](./Laboratorio_6): Localización, Estimación de Estado y SLAM.**
+- **[Laboratorio 6](https://github.com/simonjaramilloh/Curso_Robotica_2026-2/blob/Laboratorio_6): Localización, Estimación de Estado y SLAM.**
   * **Odometría (Dead Reckoning):** Simulación del modelo cinemático tipo bicicleta y caracterización del crecimiento acumulativo de incertidumbre mediante matrices de covarianza de ruido.
   * **Filtro de Kalman Extendido (EKF):** Estimación probabilística de pose, propagación temporal de covarianzas y análisis de divergencia en lazo abierto.
   * **Corrección con Landmarks:** Integración de observaciones externas de rango y marcación (*RangeBearingSensor*) y reducción periódica de elipses de incertidumbre mediante innovación.
