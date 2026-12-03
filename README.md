@@ -30,18 +30,18 @@ El repositorio está organizado en carpetas independientes para cada laboratorio
 
 ### ✅ Laboratorios completados
 
-- **[Laboratorio 1](./Laboratorio_1):** Introducción al entorno de simulación y herramientas básicas de ROS 2. 
-- **[Laboratorio 2](./Laboratorio_2): Representación de Pose y Cuaterniones.**
+- **[Laboratorio 1](https://github.com/simonjaramilloh/Curso_Robotica_2026-2/tree/Laboratorio_1):** Introducción al entorno de simulación y herramientas básicas de ROS 2. 
+- **[Laboratorio 2](https://github.com/simonjaramilloh/Curso_Robotica_2026-2/tree/Laboratorio_2): Representación de Pose y Cuaterniones.**
   * Uso de matrices de rotación y cuaterniones (SO(3) y SE(3)).
   * Interpolación esférica (SLERP) y árboles de transformación con TF2.
-- **[Laboratorio 3](./Laboratorio_3): Movimiento, Velocidad y Trayectorias.**
+- **[Laboratorio 3](https://github.com/simonjaramilloh/Curso_Robotica_2026-2/tree/Laboratorio_3): Movimiento, Velocidad y Trayectorias.**
   * Integración discreta de odometría e IMU.
   * Generación y evaluación de trayectorias (Quíntica y Trapezoidal).
-- **[Laboratorio 4](./Laboratorio_4): Modelado Cinemático y Control en Lazo Cerrado.**
+- **[Laboratorio 4](https://github.com/simonjaramilloh/Curso_Robotica_2026-2/tree/Laboratorio_4): Modelado Cinemático y Control en Lazo Cerrado.**
   * Simulación del modelo cinemático tipo bicicleta.
   * Leyes de control: ir a un punto, seguimiento de línea y *Pure Pursuit*.
   * Integración de comandos cinemáticos en Gazebo con el TurtleBot3.
-- **[Laboratorio 5](./Laboratorio_5): De lo Reactivo a la Navegación Global (Nav2).**
+- **[Laboratorio 5](https://github.com/simonjaramilloh/Curso_Robotica_2026-2/tree/Laboratorio_5): De lo Reactivo a la Navegación Global (Nav2).**
   * **Navegación Reactiva y Búsqueda:** Vehículo de Braitenberg, Bug2, A* y Transformada de Distancia.
   * **SLAM:** Mapeo de ocupación con Cartographer.
   * **Navegación Autónoma:** Localización con AMCL, mapas de costo, conductas de recuperación (*recoveries*) y evasión de obstáculos con Nav2.
