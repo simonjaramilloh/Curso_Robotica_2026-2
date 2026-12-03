@@ -1,0 +1,1050 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+  <world name="stn_alturas_world">
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    <plugin filename="gz-sim-magnetometer-system" name="gz::sim::systems::Magnetometer"/>
+    <plugin filename="gz-sim-navsat-system" name="gz::sim::systems::NavSat"/>
+
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <world_frame_orientation>ENU</world_frame_orientation>
+      <latitude_deg>5.0689</latitude_deg>
+      <longitude_deg>-75.5174</longitude_deg>
+      <elevation>2150.0</elevation>
+      <heading_deg>0.0</heading_deg>
+    </spherical_coordinates>
+
+    <magnetic_field>2.7e-5 0.0 -1.5e-5</magnetic_field>
+
+    <scene>
+      <ambient>0.7 0.7 0.7 1</ambient>
+      <background>0.75 0.85 0.95 1</background>
+      <shadows>true</shadows>
+    </scene>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 200 0 0 0</pose>
+      <diffuse>1.0 1.0 1.0 1</diffuse>
+      <specular>0.3 0.3 0.3 1</specular>
+      <direction>-0.5 0.2 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision"><geometry><plane><normal>0 0 1</normal><size>5000 5000</size></plane></geometry></collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>5000 5000</size></plane></geometry>
+          <material><ambient>0.35 0.55 0.35 1</ambient><diffuse>0.35 0.55 0.35 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="torres_500kv">
+      <static>true</static>
+      <link name="torre_1">
+        <pose>0.00 0.00 25.00 0 0 0.00000</pose>
+        <visual name="v"><geometry><box><size>5 5 50.00</size></box></geometry><material><ambient>0.85 0.2 0.15 1</ambient><diffuse>0.85 0.2 0.15 1</diffuse></material></visual>
+        <collision name="c"><geometry><box><size>5 5 50.00</size></box></geometry></collision>
+        <visual name="cr"><pose>0 0 18.00 0 0 0</pose><geometry><box><size>2 18 1.5</size></box></geometry><material><ambient>0.75 0.18 0.12 1</ambient><diffuse>0.75 0.18 0.12 1</diffuse></material></visual>
+        <collision name="cr_c"><pose>0 0 18.00 0 0 0</pose><geometry><box><size>2 18 1.5</size></box></geometry></collision>
+      </link>
+      <link name="torre_2">
+        <pose>450.00 0.00 34.00 0 0 0.00000</pose>
+        <visual name="v"><geometry><box><size>5 5 68.00</size></box></geometry><material><ambient>0.85 0.2 0.15 1</ambient><diffuse>0.85 0.2 0.15 1</diffuse></material></visual>
+        <collision name="c"><geometry><box><size>5 5 68.00</size></box></geometry></collision>
+        <visual name="cr"><pose>0 0 27.00 0 0 0</pose><geometry><box><size>2 18 1.5</size></box></geometry><material><ambient>0.75 0.18 0.12 1</ambient><diffuse>0.75 0.18 0.12 1</diffuse></material></visual>
+        <collision name="cr_c"><pose>0 0 27.00 0 0 0</pose><geometry><box><size>2 18 1.5</size></box></geometry></collision>
+      </link>
+      <link name="torre_3">
+        <pose>900.00 0.00 21.00 0 0 0.00000</pose>
+        <visual name="v"><geometry><box><size>5 5 42.00</size></box></geometry><material><ambient>0.85 0.2 0.15 1</ambient><diffuse>0.85 0.2 0.15 1</diffuse></material></visual>
+        <collision name="c"><geometry><box><size>5 5 42.00</size></box></geometry></collision>
+        <visual name="cr"><pose>0 0 14.00 0 0 0</pose><geometry><box><size>2 18 1.5</size></box></geometry><material><ambient>0.75 0.18 0.12 1</ambient><diffuse>0.75 0.18 0.12 1</diffuse></material></visual>
+        <collision name="cr_c"><pose>0 0 14.00 0 0 0</pose><geometry><box><size>2 18 1.5</size></box></geometry></collision>
+      </link>
+      <link name="torre_4">
+        <pose>1350.00 0.00 37.00 0 0 0.00000</pose>
+        <visual name="v"><geometry><box><size>5 5 74.00</size></box></geometry><material><ambient>0.85 0.2 0.15 1</ambient><diffuse>0.85 0.2 0.15 1</diffuse></material></visual>
+        <collision name="c"><geometry><box><size>5 5 74.00</size></box></geometry></collision>
+        <visual name="cr"><pose>0 0 30.00 0 0 0</pose><geometry><box><size>2 18 1.5</size></box></geometry><material><ambient>0.75 0.18 0.12 1</ambient><diffuse>0.75 0.18 0.12 1</diffuse></material></visual>
+        <collision name="cr_c"><pose>0 0 30.00 0 0 0</pose><geometry><box><size>2 18 1.5</size></box></geometry></collision>
+      </link>
+      <link name="torre_5">
+        <pose>1800.00 0.00 27.50 0 0 0.00000</pose>
+        <visual name="v"><geometry><box><size>5 5 55.00</size></box></geometry><material><ambient>0.85 0.2 0.15 1</ambient><diffuse>0.85 0.2 0.15 1</diffuse></material></visual>
+        <collision name="c"><geometry><box><size>5 5 55.00</size></box></geometry></collision>
+        <visual name="cr"><pose>0 0 20.50 0 0 0</pose><geometry><box><size>2 18 1.5</size></box></geometry><material><ambient>0.75 0.18 0.12 1</ambient><diffuse>0.75 0.18 0.12 1</diffuse></material></visual>
+        <collision name="cr_c"><pose>0 0 20.50 0 0 0</pose><geometry><box><size>2 18 1.5</size></box></geometry></collision>
+      </link>
+      <link name="guarda_s0_seg0">
+        <pose>37.50 0.00 50.39 0 1.56043 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.16</radius><length>75.00</length></cylinder></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.16</radius><length>75.00</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="guarda_s0_seg1">
+        <pose>112.50 0.00 51.61 0 1.54858 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.16</radius><length>75.02</length></cylinder></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.16</radius><length>75.02</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="guarda_s0_seg2">
+        <pose>187.50 0.00 53.72 0 1.53674 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.16</radius><length>75.04</length></cylinder></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.16</radius><length>75.04</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="guarda_s0_seg3">
+        <pose>262.50 0.00 56.72 0 1.52490 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.16</radius><length>75.08</length></cylinder></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.16</radius><length>75.08</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="guarda_s0_seg4">
+        <pose>337.50 0.00 60.61 0 1.51308 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.16</radius><length>75.13</length></cylinder></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.16</radius><length>75.13</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="guarda_s0_seg5">
+        <pose>412.50 0.00 65.39 0 1.50128 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.16</radius><length>75.18</length></cylinder></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.16</radius><length>75.18</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fa_s0_seg0">
+        <pose>37.50 -8.00 41.42 0 1.58635 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.01</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.01</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fa_s0_seg1">
+        <pose>112.50 -8.00 41.08 0 1.56413 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.00</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.00</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fa_s0_seg2">
+        <pose>187.50 -8.00 42.42 0 1.54192 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.03</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.03</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fa_s0_seg3">
+        <pose>262.50 -8.00 45.42 0 1.51973 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.10</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.10</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fa_s0_seg4">
+        <pose>337.50 -8.00 50.08 0 1.49759 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.20</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.20</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fa_s0_seg5">
+        <pose>412.50 -8.00 56.42 0 1.47553 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.34</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.34</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fb_s0_seg0">
+        <pose>37.50 0.00 41.42 0 1.58635 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.01</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.01</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fb_s0_seg1">
+        <pose>112.50 0.00 41.08 0 1.56413 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.00</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.00</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fb_s0_seg2">
+        <pose>187.50 0.00 42.42 0 1.54192 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.03</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.03</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fb_s0_seg3">
+        <pose>262.50 0.00 45.42 0 1.51973 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.10</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.10</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fb_s0_seg4">
+        <pose>337.50 0.00 50.08 0 1.49759 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.20</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.20</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fb_s0_seg5">
+        <pose>412.50 0.00 56.42 0 1.47553 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.34</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.34</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fc_s0_seg0">
+        <pose>37.50 8.00 41.42 0 1.58635 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.01</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.01</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fc_s0_seg1">
+        <pose>112.50 8.00 41.08 0 1.56413 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.00</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.00</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fc_s0_seg2">
+        <pose>187.50 8.00 42.42 0 1.54192 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.03</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.03</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fc_s0_seg3">
+        <pose>262.50 8.00 45.42 0 1.51973 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.10</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.10</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fc_s0_seg4">
+        <pose>337.50 8.00 50.08 0 1.49759 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.20</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.20</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fc_s0_seg5">
+        <pose>412.50 8.00 56.42 0 1.47553 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.34</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.34</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="guarda_s1_seg0">
+        <pose>487.50 0.00 64.72 0 1.65798 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.16</radius><length>75.29</length></cylinder></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.16</radius><length>75.29</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="guarda_s1_seg1">
+        <pose>562.50 0.00 58.61 0 1.64621 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.16</radius><length>75.21</length></cylinder></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.16</radius><length>75.21</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="guarda_s1_seg2">
+        <pose>637.50 0.00 53.39 0 1.63441 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.16</radius><length>75.15</length></cylinder></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.16</radius><length>75.15</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="guarda_s1_seg3">
+        <pose>712.50 0.00 49.06 0 1.62260 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.16</radius><length>75.10</length></cylinder></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.16</radius><length>75.10</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="guarda_s1_seg4">
+        <pose>787.50 0.00 45.61 0 1.61078 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.16</radius><length>75.06</length></cylinder></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.16</radius><length>75.06</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="guarda_s1_seg5">
+        <pose>862.50 0.00 43.06 0 1.59894 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.16</radius><length>75.03</length></cylinder></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.16</radius><length>75.03</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fa_s1_seg0">
+        <pose>487.50 -8.00 55.75 0 1.68365 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.48</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.48</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fa_s1_seg1">
+        <pose>562.50 -8.00 48.08 0 1.66166 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.31</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.31</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fa_s1_seg2">
+        <pose>637.50 -8.00 42.08 0 1.63958 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.18</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.18</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fa_s1_seg3">
+        <pose>712.50 -8.00 37.75 0 1.61743 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.08</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.08</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fa_s1_seg4">
+        <pose>787.50 -8.00 35.08 0 1.59524 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.02</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.02</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fa_s1_seg5">
+        <pose>862.50 -8.00 34.08 0 1.57302 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.00</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.00</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fb_s1_seg0">
+        <pose>487.50 0.00 55.75 0 1.68365 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.48</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.48</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fb_s1_seg1">
+        <pose>562.50 0.00 48.08 0 1.66166 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.31</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.31</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fb_s1_seg2">
+        <pose>637.50 0.00 42.08 0 1.63958 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.18</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.18</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fb_s1_seg3">
+        <pose>712.50 0.00 37.75 0 1.61743 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.08</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.08</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fb_s1_seg4">
+        <pose>787.50 0.00 35.08 0 1.59524 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.02</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.02</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fb_s1_seg5">
+        <pose>862.50 0.00 34.08 0 1.57302 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.00</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.00</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fc_s1_seg0">
+        <pose>487.50 8.00 55.75 0 1.68365 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.48</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.48</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fc_s1_seg1">
+        <pose>562.50 8.00 48.08 0 1.66166 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.31</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.31</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fc_s1_seg2">
+        <pose>637.50 8.00 42.08 0 1.63958 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.18</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.18</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fc_s1_seg3">
+        <pose>712.50 8.00 37.75 0 1.61743 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.08</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.08</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fc_s1_seg4">
+        <pose>787.50 8.00 35.08 0 1.59524 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.02</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.02</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fc_s1_seg5">
+        <pose>862.50 8.00 34.08 0 1.57302 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.00</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.00</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="guarda_s2_seg0">
+        <pose>937.50 0.00 43.56 0 1.52934 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.16</radius><length>75.06</length></cylinder></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.16</radius><length>75.06</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="guarda_s2_seg1">
+        <pose>1012.50 0.00 47.11 0 1.51751 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.16</radius><length>75.11</length></cylinder></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.16</radius><length>75.11</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="guarda_s2_seg2">
+        <pose>1087.50 0.00 51.56 0 1.50570 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.16</radius><length>75.16</length></cylinder></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.16</radius><length>75.16</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="guarda_s2_seg3">
+        <pose>1162.50 0.00 56.89 0 1.49391 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.16</radius><length>75.22</length></cylinder></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.16</radius><length>75.22</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="guarda_s2_seg4">
+        <pose>1237.50 0.00 63.11 0 1.48214 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.16</radius><length>75.30</length></cylinder></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.16</radius><length>75.30</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="guarda_s2_seg5">
+        <pose>1312.50 0.00 70.22 0 1.47039 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.16</radius><length>75.38</length></cylinder></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.16</radius><length>75.38</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fa_s2_seg0">
+        <pose>937.50 -8.00 34.58 0 1.55524 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.01</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.01</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fa_s2_seg1">
+        <pose>1012.50 -8.00 36.58 0 1.53304 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.05</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.05</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fa_s2_seg2">
+        <pose>1087.50 -8.00 40.25 0 1.51087 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.13</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.13</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fa_s2_seg3">
+        <pose>1162.50 -8.00 45.58 0 1.48876 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.25</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.25</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fa_s2_seg4">
+        <pose>1237.50 -8.00 52.58 0 1.46673 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.41</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.41</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fa_s2_seg5">
+        <pose>1312.50 -8.00 61.25 0 1.44480 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.60</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.60</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fb_s2_seg0">
+        <pose>937.50 0.00 34.58 0 1.55524 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.01</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.01</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fb_s2_seg1">
+        <pose>1012.50 0.00 36.58 0 1.53304 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.05</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.05</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fb_s2_seg2">
+        <pose>1087.50 0.00 40.25 0 1.51087 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.13</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.13</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fb_s2_seg3">
+        <pose>1162.50 0.00 45.58 0 1.48876 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.25</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.25</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fb_s2_seg4">
+        <pose>1237.50 0.00 52.58 0 1.46673 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.41</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.41</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fb_s2_seg5">
+        <pose>1312.50 0.00 61.25 0 1.44480 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.60</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.60</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fc_s2_seg0">
+        <pose>937.50 8.00 34.58 0 1.55524 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.01</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.01</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fc_s2_seg1">
+        <pose>1012.50 8.00 36.58 0 1.53304 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.05</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.05</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fc_s2_seg2">
+        <pose>1087.50 8.00 40.25 0 1.51087 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.13</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.13</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fc_s2_seg3">
+        <pose>1162.50 8.00 45.58 0 1.48876 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.25</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.25</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fc_s2_seg4">
+        <pose>1237.50 8.00 52.58 0 1.46673 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.41</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.41</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fc_s2_seg5">
+        <pose>1312.50 8.00 61.25 0 1.44480 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.60</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.60</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="guarda_s3_seg0">
+        <pose>1387.50 0.00 71.31 0 1.64252 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.16</radius><length>75.19</length></cylinder></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.16</radius><length>75.19</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="guarda_s3_seg1">
+        <pose>1462.50 0.00 66.36 0 1.63072 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.16</radius><length>75.13</length></cylinder></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.16</radius><length>75.13</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="guarda_s3_seg2">
+        <pose>1537.50 0.00 62.31 0 1.61891 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.16</radius><length>75.09</length></cylinder></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.16</radius><length>75.09</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="guarda_s3_seg3">
+        <pose>1612.50 0.00 59.14 0 1.60708 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.16</radius><length>75.05</length></cylinder></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.16</radius><length>75.05</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="guarda_s3_seg4">
+        <pose>1687.50 0.00 56.86 0 1.59524 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.16</radius><length>75.02</length></cylinder></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.16</radius><length>75.02</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="guarda_s3_seg5">
+        <pose>1762.50 0.00 55.47 0 1.58339 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.16</radius><length>75.01</length></cylinder></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.16</radius><length>75.01</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fa_s3_seg0">
+        <pose>1387.50 -8.00 62.33 0 1.66826 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.36</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.36</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fa_s3_seg1">
+        <pose>1462.50 -8.00 55.83 0 1.64621 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.21</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.21</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fa_s3_seg2">
+        <pose>1537.50 -8.00 51.00 0 1.62408 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.11</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.11</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fa_s3_seg3">
+        <pose>1612.50 -8.00 47.83 0 1.60190 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.04</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.04</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fa_s3_seg4">
+        <pose>1687.50 -8.00 46.33 0 1.57968 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.00</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.00</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fa_s3_seg5">
+        <pose>1762.50 -8.00 46.50 0 1.55746 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.01</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.01</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fb_s3_seg0">
+        <pose>1387.50 0.00 62.33 0 1.66826 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.36</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.36</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fb_s3_seg1">
+        <pose>1462.50 0.00 55.83 0 1.64621 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.21</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.21</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fb_s3_seg2">
+        <pose>1537.50 0.00 51.00 0 1.62408 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.11</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.11</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fb_s3_seg3">
+        <pose>1612.50 0.00 47.83 0 1.60190 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.04</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.04</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fb_s3_seg4">
+        <pose>1687.50 0.00 46.33 0 1.57968 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.00</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.00</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fb_s3_seg5">
+        <pose>1762.50 0.00 46.50 0 1.55746 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.01</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.01</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fc_s3_seg0">
+        <pose>1387.50 8.00 62.33 0 1.66826 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.36</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.36</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fc_s3_seg1">
+        <pose>1462.50 8.00 55.83 0 1.64621 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.21</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.21</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fc_s3_seg2">
+        <pose>1537.50 8.00 51.00 0 1.62408 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.11</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.11</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fc_s3_seg3">
+        <pose>1612.50 8.00 47.83 0 1.60190 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.04</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.04</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fc_s3_seg4">
+        <pose>1687.50 8.00 46.33 0 1.57968 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.00</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.00</length></cylinder></geometry>
+        </collision>
+      </link>
+      <link name="fc_s3_seg5">
+        <pose>1762.50 8.00 46.50 0 1.55746 0.00000</pose>
+        <visual name="v">
+          <geometry><cylinder><radius>0.24</radius><length>75.01</length></cylinder></geometry>
+          <material><ambient>0.95 0.75 0.15 1</ambient><diffuse>0.95 0.75 0.15 1</diffuse></material>
+        </visual>
+        <collision name="c">
+          <geometry><cylinder><radius>0.24</radius><length>75.01</length></cylinder></geometry>
+        </collision>
+      </link>
+    </model>
+
+  </world>
+</sdf>
