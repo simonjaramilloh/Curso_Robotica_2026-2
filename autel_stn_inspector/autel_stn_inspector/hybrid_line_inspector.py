@@ -12,12 +12,67 @@ from sensor_msgs.msg import LaserScan, Image, Imu, MagneticField, NavSatFix
 from std_msgs.msg import Float64, String
 
 
+MAPS_CONFIG = {
+    'lineal': [
+        (0.0, 0.0, 50.0),
+        (450.0, 0.0, 50.0),
+        (900.0, 0.0, 50.0),
+        (1350.0, 0.0, 50.0),
+        (1800.0, 0.0, 50.0),
+    ],
+    'curvas': [
+        (0.0, 0.0, 50.0),
+        (430.0, 130.0, 50.0),
+        (860.0, 60.0, 50.0),
+        (1280.0, -140.0, 50.0),
+        (1720.0, -40.0, 50.0),
+    ],
+    'obstaculos': [
+        (0.0, 0.0, 50.0),
+        (450.0, 0.0, 50.0),
+        (900.0, 0.0, 50.0),
+        (1350.0, 0.0, 50.0),
+        (1800.0, 0.0, 50.0),
+    ],
+    'alturas': [
+        (0.0, 0.0, 50.0),
+        (450.0, 0.0, 68.0),
+        (900.0, 0.0, 42.0),
+        (1350.0, 0.0, 74.0),
+        (1800.0, 0.0, 55.0),
+    ],
+}
+
+
 class HybridLineInspector(Node):
     def __init__(self):
         super().__init__('hybrid_line_inspector')
 
+        self.declare_parameter('mapa', 'lineal')
         self.declare_parameter('target_towers', 4)
-        self.target_towers = int(self.get_parameter('target_towers').value)
+
+        self.mapa = str(self.get_parameter('mapa').value).lower()
+        if self.mapa not in MAPS_CONFIG:
+            self.get_logger().warn(f"Mapa '{self.mapa}' no reconocido; usando 'lineal'.")
+            self.mapa = 'lineal'
+
+        self.towers = MAPS_CONFIG[self.mapa]
+        self.target_towers = int(np.clip(int(self.get_parameter('target_towers').value), 2, len(self.towers)))
+
+        # Calcular rumbo local de la línea en cada torre
+        self.tower_yaws = []
+        n = len(self.towers)
+        for i in range(n):
+            if i == 0:
+                dx = self.towers[1][0] - self.towers[0][0]
+                dy = self.towers[1][1] - self.towers[0][1]
+            elif i == n - 1:
+                dx = self.towers[-1][0] - self.towers[-2][0]
+                dy = self.towers[-1][1] - self.towers[-2][1]
+            else:
+                dx = self.towers[i + 1][0] - self.towers[i - 1][0]
+                dy = self.towers[i + 1][1] - self.towers[i - 1][1]
+            self.tower_yaws.append(math.atan2(dy, dx))
 
         # Publicadores de control, actitud del chasis y gimbal independiente
         self.pub_cmd = self.create_publisher(Twist, '/cmd_vel', 10)
@@ -35,73 +90,65 @@ class HybridLineInspector(Node):
         self.create_subscription(NavSatFix, '/gps/fix', self.gps_callback, 10)
         self.create_subscription(String, '/mission_cmd', self.mission_cmd_callback, 10)
 
-        # Estado real (para física/simulación de sensores) y estado estimado por EKF
+        # Estado real y EKF [x, y, z, yaw]
         self.true_pos = np.array([0.0, 22.0, 0.5], dtype=float)
         self.true_yaw = 0.0
         self.odom_received = False
 
-        # EKF: vector de estado x = [x, y, z, yaw]^T y matriz de covarianza P (4x4)
         self.ekf_x = np.array([0.0, 22.0, 0.5, 0.0], dtype=float)
         self.ekf_P = np.diag([0.5, 0.5, 0.5, 0.05])
         self.ekf_Q = np.diag([0.08, 0.08, 0.05, 0.01])
 
-        # Degradación EMI selectiva (afecta GPS y Brújula; LiDAR y Cámara inmunes)
-        self.emi_level = 0.0          # 0.0 (limpio) a 1.0 (alta interferencia)
-        self.raw_gps_xy = (0.0, 22.0) # Lectura cruda degradada por EMI
+        # EMI, viento y telemetría
+        self.emi_level = 0.0
         self.raw_gps_trail = deque(maxlen=400)
         self.ekf_trail = deque(maxlen=600)
         self.raw_mag_heading_deg = 0.0
 
-        # Viento lateral estocástico (m/s en eje Y global)
         self.wind_y = 0.0
         self.sim_time = 0.0
-
-        # Actitud actual comandada del chasis (para compensarla con el gimbal)
         self.current_chassis_pitch = 0.0
 
-        # Telemetría IMU / GPS / Brújula
         self.imu_rpy_deg = (0.0, 0.0, 0.0)
         self.imu_acc = (0.0, 0.0, 0.0)
         self.mag_uT = (0.0, 0.0, 0.0)
         self.gps_lla = (5.0689, -75.5174, 2150.0)
 
-        # Nube de puntos 3D acumulada del LiDAR en marco global [(X, Y, Z), ...]
+        # LiDAR 3D, frontal (evasión) y superior (techo)
         self.lidar_3d_points = deque(maxlen=1800)
         self.lidar_min_dist = float('inf')
+        self.lidar_front_dist = float('inf')
         self.lidar_top_min = float('inf')
         self.ceiling_guard_active = False
+        self.obstacle_avoid_timer = 0.0
         self.top_safe_clearance = 7.0
         self.cam_red_ratio = 0.0
 
-        # Conteo de torres y geometría 500 kV
+        # Progreso de navegación por torres
+        self.current_target_idx = 1  # Índice de la siguiente torre en ida (1 = T2)
+        self.return_target_idx = self.target_towers - 2
         self.towers_counted = 1
-        self.last_tower_x = 0.0
-        self.min_span_between_towers = 360.0
-        self.tower_center_x = 0.0
 
+        # Parámetros geométricos
         self.home_pad_y = 22.0
         self.ground_z = 0.5
-        self.nominal_alt = 55.0
-        self.geofence_y = 16.0
-        self.geofence_z = 53.5
+        self.clearance_z = 6.0  # Margen vertical sobre las torres/cables
         self.cruise_speed = 20.0
-
         self.arc_radius = 24.0
-        self.arc_min_z = 18.0
         self.arc_progress = 0.0
         self.arc_rate = 0.08
 
         self.state = 'TAKEOFF_ASCEND'
         self.prev_state_before_pause = 'FLYING_OUT'
 
-        self.video_path = os.path.expanduser(f'~/inspeccion_3D_EKF_T1_a_T{self.target_towers}.avi')
+        self.video_path = os.path.expanduser(f'~/inspeccion_3D_EKF_{self.mapa}_T1_a_T{self.target_towers}.avi')
         self.video_writer = None
         self.frame_count = 0
 
         self.dt = 0.05
         self.timer = self.create_timer(self.dt, self.control_loop)
         self.get_logger().info(
-            f'Inspector 3D+EKF+Gimbal+Viento listo (T1 -> T{self.target_towers}). Video: {self.video_path}'
+            f'Inspector iniciado | Mapa: {self.mapa.upper()} | Objetivo: T1 -> T{self.target_towers} | Video: {self.video_path}'
         )
 
     @staticmethod
@@ -118,18 +165,31 @@ class HybridLineInspector(Node):
         yaw = math.atan2(siny, cosy)
         return roll, pitch, yaw
 
+    def closest_point_on_corridor(self, px, py):
+        """Encuentra la distancia perpendicular mínima al corredor de torres y la altura de fase local."""
+        best_dist = float('inf')
+        best_z_phase = 42.0
+        for i in range(len(self.towers) - 1):
+            x1, y1, h1 = self.towers[i]
+            x2, y2, h2 = self.towers[i + 1]
+            vx, vy = x2 - x1, y2 - y1
+            seg_len2 = vx * vx + vy * vy
+            u = np.clip(((px - x1) * vx + (py - y1) * vy) / seg_len2, 0.0, 1.0)
+            cx, cy = x1 + u * vx, y1 + u * vy
+            d = math.hypot(px - cx, py - cy)
+            if d < best_dist:
+                best_dist = d
+                h_lin = h1 + u * (h2 - h1)
+                best_z_phase = (h_lin - 8.0) - 4.0 * 7.5 * u * (1.0 - u)
+        return best_dist, best_z_phase
+
     def compute_emi_intensity(self, pos_xyz):
-        """Calcula intensidad EMI (0..1) según distancia 1/r a los 3 conductores de 500 kV."""
-        # Altura aproximada de la catenaria de fases (Z=42m en torres, 34.5m en centro de vano)
-        u = (pos_xyz[0] % 450.0) / 450.0
-        z_phase = 42.0 - 4.0 * 7.5 * u * (1.0 - u)
-        dists = [math.hypot(pos_xyz[1] - yp, pos_xyz[2] - z_phase) for yp in (-8.0, 0.0, 8.0)]
+        lat_dist, z_phase = self.closest_point_on_corridor(pos_xyz[0], pos_xyz[1])
+        dists = [math.hypot(lat_dist - off, pos_xyz[2] - z_phase) for off in (-8.0, 0.0, 8.0)]
         min_r = max(2.0, min(dists))
-        # Ley inversa a la distancia: fuerte bajo 18 m de los cables
         return float(np.clip((14.0 / min_r) ** 1.6 - 0.15, 0.0, 1.0))
 
     def ekf_predict(self, vx_w, vy_w, vz_w, wz):
-        """Fase 1 del EKF: predicción cinemática con incertidumbre de proceso."""
         self.ekf_x[0] += vx_w * self.dt
         self.ekf_x[1] += vy_w * self.dt
         self.ekf_x[2] += vz_w * self.dt
@@ -140,15 +200,13 @@ class HybridLineInspector(Node):
         self.ekf_P = self.ekf_P + self.ekf_Q
 
     def ekf_update_gps_compass(self, z_gps_x, z_gps_y, z_gps_z, z_yaw):
-        """Fase 2 del EKF: actualización adaptativa inflando covarianza R cuando sube la EMI."""
-        # Si EMI es alta, el EKF infla R (desconfía de GPS/Brújula) y confía en la predicción
         r_pos = 0.6 + 80.0 * (self.emi_level ** 2)
         r_yaw = 0.04 + 6.0 * (self.emi_level ** 2)
         R = np.diag([r_pos, r_pos, 0.4 + 10.0 * self.emi_level, r_yaw])
 
         z = np.array([z_gps_x, z_gps_y, z_gps_z, z_yaw])
         nu = z - self.ekf_x
-        nu[3] = math.atan2(math.sin(nu[3]), math.cos(nu[3]))  # Normalizar innovación angular
+        nu[3] = math.atan2(math.sin(nu[3]), math.cos(nu[3]))
 
         S = self.ekf_P + R
         K = self.ekf_P @ np.linalg.inv(S)
@@ -166,7 +224,6 @@ class HybridLineInspector(Node):
             self.ekf_x = np.array([self.true_pos[0], self.true_pos[1], self.true_pos[2], self.true_yaw])
             self.odom_received = True
 
-        # Calcular EMI y simular degradación selectiva en GPS y Brújula
         self.emi_level = self.compute_emi_intensity(self.true_pos)
         noise_xy = 0.15 + 5.5 * (self.emi_level ** 2)
         noise_yaw = 0.02 + 0.65 * (self.emi_level ** 2)
@@ -176,16 +233,12 @@ class HybridLineInspector(Node):
         gps_z_noisy = self.true_pos[2] + np.random.normal(0.0, 0.2 + 1.2 * self.emi_level)
         yaw_noisy = self.true_yaw + np.random.normal(0.0, noise_yaw)
 
-        self.raw_gps_xy = (gps_x_noisy, gps_y_noisy)
         self.raw_mag_heading_deg = math.degrees(math.atan2(math.sin(yaw_noisy), math.cos(yaw_noisy)))
-
-        # Actualizar EKF con las mediciones degradadas
         self.ekf_update_gps_compass(gps_x_noisy, gps_y_noisy, gps_z_noisy, yaw_noisy)
 
-        # Guardar rastros para el mapa GPS (crudo vs EKF)
         if not self.ekf_trail or math.hypot(
             self.ekf_x[0] - self.ekf_trail[-1][0], self.ekf_x[1] - self.ekf_trail[-1][1]
-        ) > 2.0:
+        ) > 2.5:
             self.ekf_trail.append((float(self.ekf_x[0]), float(self.ekf_x[1])))
             self.raw_gps_trail.append((float(gps_x_noisy), float(gps_y_noisy)))
 
@@ -195,7 +248,6 @@ class HybridLineInspector(Node):
         self.imu_acc = (msg.linear_acceleration.x, msg.linear_acceleration.y, msg.linear_acceleration.z)
 
     def mag_callback(self, msg: MagneticField):
-        # Añadir perturbación magnética EMI sobre el vector B en microTeslas
         emi_b = 45.0 * (self.emi_level ** 2)
         self.mag_uT = (
             msg.magnetic_field.x * 1e6 + np.random.normal(0.0, emi_b),
@@ -210,7 +262,12 @@ class HybridLineInspector(Node):
         valid = [r for r in msg.ranges if msg.range_min < r < msg.range_max]
         self.lidar_min_dist = min(valid) if valid else float('inf')
 
-        # Proyectar cada impacto del LiDAR (inclinado 0.55 rad) a coordenadas 3D del mundo
+        # Sector frontal central para evasión de obstáculos altos (grúa, antena, árbol)
+        n = len(msg.ranges)
+        front_slice = msg.ranges[int(n * 0.35): int(n * 0.65)]
+        valid_front = [r for r in front_slice if msg.range_min < r < msg.range_max]
+        self.lidar_front_dist = min(valid_front) if valid_front else float('inf')
+
         pitch_l = 0.55
         cp, sp = math.cos(pitch_l), math.sin(pitch_l)
         cy, sy = math.cos(self.ekf_x[3]), math.sin(self.ekf_x[3])
@@ -219,7 +276,6 @@ class HybridLineInspector(Node):
             r = msg.ranges[i]
             if msg.range_min < r < msg.range_max and math.isfinite(r):
                 ang = msg.angle_min + i * msg.angle_increment
-                # Coordenadas locales del sensor -> cuerpo -> mundo 3D
                 lx = r * math.cos(ang)
                 ly = r * math.sin(ang)
                 bx = lx * cp
@@ -245,31 +301,25 @@ class HybridLineInspector(Node):
             self.state = self.prev_state_before_pause
 
     def draw_lidar_3d_panel(self, width=640, height=300):
-        """Mapa 3D isométrico de la nube de puntos LiDAR alrededor del dron, coloreado por altura Z."""
         panel = np.full((height, width, 3), 14, dtype=np.uint8)
         cx, cy = width // 2, int(height * 0.68)
-        scale = 3.2  # píxeles por metro en proyección isométrica
+        scale = 3.2
 
-        # Proyección isométrica centrada en el dron (dx, dy, dz)
         def proj(dx, dy, dz):
-            # Vista 3/4 isométrica clara
             u = cx + int((dx * 0.85 - dy * 0.85) * scale)
             v = cy - int((dz * 1.15 - (dx + dy) * 0.35) * scale)
             return u, v
 
-        # Dibujar grilla de suelo 3D de referencia (Z = 0 relativo a altura actual)
         dz_floor = -self.ekf_x[2]
         for g in range(-40, 41, 10):
             cv2.line(panel, proj(g, -40, dz_floor), proj(g, 40, dz_floor), (30, 42, 30), 1)
             cv2.line(panel, proj(-40, g, dz_floor), proj(40, g, dz_floor), (30, 42, 30), 1)
 
-        # Ejes 3D locales en el dron (X rojo, Y verde, Z azul)
         p0 = proj(0, 0, 0)
         cv2.line(panel, p0, proj(8, 0, 0), (60, 60, 220), 2)
         cv2.line(panel, p0, proj(0, 8, 0), (60, 220, 60), 2)
         cv2.line(panel, p0, proj(0, 0, 8), (220, 120, 60), 2)
 
-        # Dibujar nube de puntos 3D coloreada por altitud Z (0m=azul, 35m=verde, 50m+=amarillo/rojo)
         for (wx, wy, wz) in self.lidar_3d_points:
             dx = wx - self.ekf_x[0]
             dy = wy - self.ekf_x[1]
@@ -277,64 +327,69 @@ class HybridLineInspector(Node):
             if abs(dx) < 65.0 and abs(dy) < 65.0:
                 u, v = proj(dx, dy, dz)
                 if 0 <= u < width and 0 <= v < height:
-                    z_norm = np.clip(wz / 55.0, 0.0, 1.0)
+                    z_norm = np.clip(wz / 75.0, 0.0, 1.0)
                     col = (int(255 * (1.0 - z_norm)), int(220 * (1.0 - abs(z_norm - 0.5) * 1.6)), int(255 * z_norm))
                     cv2.circle(panel, (u, v), 2, col, -1)
 
-        # Posición del dron en el mapa 3D
         cv2.circle(panel, p0, 5, (0, 255, 255), -1)
 
-        # Cuadrícula de estado LiDAR 3D + Techo
         overlay = panel.copy()
-        cv2.rectangle(overlay, (8, 8), (330, 82), (18, 18, 18), -1)
+        cv2.rectangle(overlay, (8, 8), (350, 84), (18, 18, 18), -1)
         cv2.addWeighted(overlay, 0.72, panel, 0.28, 0, panel)
-        cv2.rectangle(panel, (8, 8), (330, 82), (0, 0, 255) if self.ceiling_guard_active else (0, 210, 140), 1)
+        alert = self.ceiling_guard_active or self.obstacle_avoid_timer > 0.0
+        cv2.rectangle(panel, (8, 8), (350, 84), (0, 0, 255) if alert else (0, 210, 140), 1)
 
         l_top = f'{self.lidar_top_min:.1f}m' if math.isfinite(self.lidar_top_min) else '>40m'
-        cv2.putText(panel, f'MAPA LIDAR 3D (Nube: {len(self.lidar_3d_points)} pts)', (16, 26),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.44, (0, 255, 160), 1)
-        cv2.putText(panel, f'Color Z: Azul(Bajo) -> Verde -> Rojo(50m)', (16, 46),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.38, (215, 215, 215), 1)
-        cv2.putText(panel, f'Escudo Techo: {l_top} | EMI: {self.emi_level*100:.0f}%', (16, 68),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.41, (0, 120, 255) if self.emi_level > 0.4 else (180, 255, 180), 1)
+        l_frt = f'{self.lidar_front_dist:.1f}m' if math.isfinite(self.lidar_front_dist) else '>60m'
+        cv2.putText(panel, f'LIDAR 3D ({self.mapa.upper()}) | Nube: {len(self.lidar_3d_points)} pts', (16, 26),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.42, (0, 255, 160), 1)
+        cv2.putText(panel, f'Frontal: {l_frt} | Techo: {l_top}', (16, 48),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.40, (220, 220, 220), 1)
+        obs_txt = 'EVASION ACTIVA!' if self.obstacle_avoid_timer > 0.0 else 'RUTA LIBRE'
+        cv2.putText(panel, f'Estado LiDAR: {obs_txt} | EMI: {self.emi_level*100:.0f}%', (16, 70),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.40, (0, 120, 255) if alert else (180, 255, 180), 1)
         return panel
 
     def draw_gps_ekf_panel(self, width=640, height=180):
-        """Mapa GPS comparando GPS crudo con ruido EMI (rojo) vs Fusión EKF (amarillo)."""
         panel = np.full((height, width, 3), 18, dtype=np.uint8)
         cv2.line(panel, (0, 0), (width, 0), (90, 90, 90), 2)
 
-        margin_x = 35
+        xs = [t[0] for t in self.towers]
+        ys = [t[1] for t in self.towers]
+        x_min, x_max = min(xs) - 80.0, max(xs) + 80.0
+        y_span = max(80.0, max(abs(min(ys)), abs(max(ys))) + 60.0)
+
+        margin_x = 30
         map_w = width - 2 * margin_x
-        map_cy = int(height * 0.64)
+        map_cy = int(height * 0.65)
 
         def to_px(wx, wy):
-            px = int(margin_x + ((wx + 50.0) / 1950.0) * map_w)
-            py = int(map_cy - (wy / 55.0) * 52.0)
+            px = int(margin_x + ((wx - x_min) / (x_max - x_min)) * map_w)
+            py = int(map_cy - (wy / y_span) * 52.0)
             return max(5, min(width - 5, px)), max(48, min(height - 8, py))
 
-        # Zona de exclusión eléctrica 500 kV
-        cv2.rectangle(panel, to_px(0.0, self.geofence_y), to_px(1800.0, -self.geofence_y), (35, 35, 70), -1)
-        cv2.line(panel, to_px(0.0, 0.0), to_px(1800.0, 0.0), (110, 110, 160), 1)
+        # Polilínea del corredor de torres
+        for i in range(len(self.towers) - 1):
+            p1 = to_px(self.towers[i][0], self.towers[i][1])
+            p2 = to_px(self.towers[i + 1][0], self.towers[i + 1][1])
+            cv2.line(panel, p1, p2, (110, 110, 160), 2)
 
-        for idx in range(5):
-            tx, ty = to_px(idx * 450.0, 0.0)
+        for idx, (tx_w, ty_w, th_w) in enumerate(self.towers):
+            tx, ty = to_px(tx_w, ty_w)
             col = (0, 215, 255) if (idx + 1) == self.target_towers else (70, 70, 220)
             cv2.rectangle(panel, (tx - 4, ty - 4), (tx + 4, ty + 4), col, -1)
-            cv2.putText(panel, f'T{idx+1}', (tx - 9, ty + 18), cv2.FONT_HERSHEY_SIMPLEX, 0.38, (200, 200, 200), 1)
+            cv2.putText(panel, f'T{idx+1}({int(th_w)}m)', (tx - 16, ty + 16), cv2.FONT_HERSHEY_SIMPLEX, 0.33, (200, 200, 200), 1)
 
-        # Puntos GPS crudos afectados por EMI (rojo)
         for gx, gy in self.raw_gps_trail:
             cv2.circle(panel, to_px(gx, gy), 1, (60, 60, 240), -1)
 
-        # Trayectoria filtrada por EKF (amarillo)
         pts = list(self.ekf_trail)
         for i in range(1, len(pts)):
             cv2.line(panel, to_px(*pts[i - 1]), to_px(*pts[i]), (0, 235, 255), 2)
 
         cv2.circle(panel, to_px(self.ekf_x[0], self.ekf_x[1]), 5, (0, 255, 255), -1)
 
-        cv2.putText(panel, f'FUSION EKF (Amarillo) vs GPS+EMI (Rojo) | EMI: {self.emi_level*100:.0f}%',
+        cv2.putText(panel, f'MAPA: {self.mapa.upper()} | EKF (Amarillo) vs GPS+EMI (Rojo)',
                     (12, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (0, 230, 255), 1)
         cv2.putText(panel, f'Brujula+EMI: {self.raw_mag_heading_deg:+.1f} deg | EKF Yaw: {math.degrees(self.ekf_x[3]):+.1f} deg',
                     (12, 42), cv2.FONT_HERSHEY_SIMPLEX, 0.40, (215, 215, 215), 1)
@@ -353,15 +408,13 @@ class HybridLineInspector(Node):
         self.cam_red_ratio = float(np.count_nonzero(cv2.bitwise_or(mask1, mask2))) / float(msg.width * msg.height)
 
         cam_panel = cv2.resize(cam_bgr, (640, 480))
-
-        # Cuadrícula de telemetría sobre la cámara
         overlay = cam_panel.copy()
-        cv2.rectangle(overlay, (8, 8), (385, 108), (15, 15, 15), -1)
+        cv2.rectangle(overlay, (8, 8), (395, 108), (15, 15, 15), -1)
         cv2.addWeighted(overlay, 0.65, cam_panel, 0.35, 0, cam_panel)
-        cv2.rectangle(cam_panel, (8, 8), (385, 108), (0, 215, 255), 1)
+        cv2.rectangle(cam_panel, (8, 8), (395, 108), (0, 215, 255), 1)
 
         r, p, y = self.imu_rpy_deg
-        cv2.putText(cam_panel, f'CAM GIMBAL | {self.state} (T{self.towers_counted}/T{self.target_towers})',
+        cv2.putText(cam_panel, f'CAM 4T | {self.state} (T{self.towers_counted}/T{self.target_towers})',
                     (16, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.43, (0, 255, 255), 1)
         cv2.putText(cam_panel, f'EKF POS: X={self.ekf_x[0]:.1f} Y={self.ekf_x[1]:.1f} Z={self.ekf_x[2]:.1f} m',
                     (16, 48), cv2.FONT_HERSHEY_SIMPLEX, 0.41, (255, 255, 255), 1)
@@ -372,7 +425,6 @@ class HybridLineInspector(Node):
         cv2.putText(cam_panel, f'Viento Lateral: {self.wind_y:+.2f} m/s',
                     (16, 103), cv2.FONT_HERSHEY_SIMPLEX, 0.39, (0, 190, 255), 1)
 
-        # Indicador visual de viento lateral (flecha dinámica arriba a la derecha de la cámara)
         wx0, wy0 = 540, 48
         cv2.rectangle(cam_panel, (460, 12), (625, 84), (20, 20, 20), -1)
         cv2.rectangle(cam_panel, (460, 12), (625, 84), (0, 190, 255), 1)
@@ -392,7 +444,6 @@ class HybridLineInspector(Node):
             self.frame_count += 1
 
     def publish_tilt_and_gimbal(self, vx_body, vy_body):
-        # 1. Inclinación física del chasis al acelerar
         chassis_pitch = float(np.clip(0.012 * vx_body, -0.35, 0.35))
         chassis_roll = float(np.clip(-0.012 * vy_body, -0.35, 0.35))
         self.current_chassis_pitch = chassis_pitch
@@ -402,23 +453,32 @@ class HybridLineInspector(Node):
         self.pub_pitch.publish(p_msg)
         self.pub_roll.publish(r_msg)
 
-        # 2. Gimbal motorizado independiente: compensa el cabeceo del chasis y apunta a la torre/cables
         if self.state in ['INSPECT_RIGHT_ARC', 'INSPECT_LEFT_ARC']:
-            # Apuntar al centro vertical de la torre (Z ≈ 30 m)
-            dz = self.ekf_x[2] - 30.0
+            th = self.towers[self.target_towers - 1][2]
+            dz = self.ekf_x[2] - (th * 0.6)
             desired_world_pitch = math.atan2(dz, self.arc_radius)
         else:
-            desired_world_pitch = 0.65  # ~37° hacia abajo en crucero para ver cables y torres
+            desired_world_pitch = 0.65
 
-        gimbal_cmd = float(np.clip(desired_world_pitch - chassis_pitch, -0.35, 1.40))
-        g_msg = Float64(); g_msg.data = gimbal_cmd
+        g_msg = Float64()
+        g_msg.data = float(np.clip(desired_world_pitch - chassis_pitch, -0.35, 1.40))
         self.pub_gimbal.publish(g_msg)
 
-    def move_to_point(self, tx, ty, tz, target_yaw=None, max_xy=20.0, max_z=5.0):
-        # Geocerca eléctrica 3D
-        if tz < self.geofence_z and abs(ty) < self.geofence_y:
-            ty = math.copysign(self.geofence_y, self.ekf_x[1] if abs(self.ekf_x[1]) > 0.1 else 1.0)
+    def span_cruise_alt(self, idx_a, idx_b):
+        """Calcula altitud segura interpolada a lo largo del vano entre dos torres."""
+        x1, y1, h1 = self.towers[idx_a]
+        x2, y2, h2 = self.towers[idx_b]
+        vx, vy = x2 - x1, y2 - y1
+        seg_len2 = max(1.0, vx * vx + vy * vy)
+        u = float(np.clip(((self.ekf_x[0] - x1) * vx + (self.ekf_x[1] - y1) * vy) / seg_len2, 0.0, 1.0))
+        base_alt = (h1 + u * (h2 - h1)) + self.clearance_z
 
+        # Si el LiDAR detectó un obstáculo frontal alto, elevar la cota temporalmente
+        if self.obstacle_avoid_timer > 0.0:
+            base_alt += 14.0
+        return base_alt
+
+    def move_to_point(self, tx, ty, tz, target_yaw=None, max_xy=20.0, max_z=6.0):
         ex = tx - self.ekf_x[0]
         ey = ty - self.ekf_x[1]
         ez = tz - self.ekf_x[2]
@@ -426,7 +486,7 @@ class HybridLineInspector(Node):
 
         cmd = Twist()
         if target_yaw is None:
-            target_yaw = math.atan2(ey, ex) if dist_xy > 2.0 else self.ekf_x[3]
+            target_yaw = math.atan2(ey, ex) if dist_xy > 2.5 else self.ekf_x[3]
 
         yaw_err = math.atan2(math.sin(target_yaw - self.ekf_x[3]), math.cos(target_yaw - self.ekf_x[3]))
         cmd.angular.z = float(np.clip(1.8 * yaw_err, -1.5, 1.5))
@@ -434,9 +494,8 @@ class HybridLineInspector(Node):
         vx_w = float(np.clip(0.8 * ex, -max_xy, max_xy))
         vy_w = float(np.clip(0.8 * ey, -max_xy, max_xy))
 
-        # Inyectar perturbación de viento lateral en el aire (Z > 5 m)
         vy_w_total = vy_w + (self.wind_y if self.ekf_x[2] > 5.0 else 0.0)
-        vz_w = float(np.clip(1.0 * ez, -max_z, max_z))
+        vz_w = float(np.clip(1.2 * ez, -max_z, max_z))
 
         # Escudo de techo LiDAR superior
         if self.lidar_top_min < self.top_safe_clearance and vz_w > 0.0:
@@ -451,29 +510,29 @@ class HybridLineInspector(Node):
         cmd.linear.y = float(-vx_w * sy + vy_w_total * cy)
         cmd.linear.z = vz_w
 
-        # Predicción EKF con la velocidad comandada
         self.ekf_predict(vx_w, vy_w_total, vz_w, cmd.angular.z)
         return cmd, dist_xy, ez
-
-    def check_tower_detection(self):
-        if (self.ekf_x[0] - self.last_tower_x) < self.min_span_between_towers:
-            return
-        if self.cam_red_ratio > 0.012:
-            self.towers_counted += 1
-            self.last_tower_x = self.ekf_x[0]
-            est_tower_x = round((self.ekf_x[0] + 30.0) / 450.0) * 450.0
-            self.get_logger().info(f'[TORRE DETECTADA] Torre {self.towers_counted}/{self.target_towers} en X≈{est_tower_x:.0f} m.')
-            if self.towers_counted >= self.target_towers:
-                self.tower_center_x = est_tower_x
-                self.state = 'APPROACH_TOWER'
 
     def control_loop(self):
         if not self.odom_received or self.state == 'COMPLETED':
             return
 
-        # Actualizar ráfagas de viento lateral (suave + ráfagas periódicas de hasta ~4.5 m/s)
         self.sim_time += self.dt
         self.wind_y = 2.2 * math.sin(0.35 * self.sim_time) + 1.8 * math.sin(1.1 * self.sim_time)
+
+        if self.obstacle_avoid_timer > 0.0:
+            self.obstacle_avoid_timer = max(0.0, self.obstacle_avoid_timer - self.dt)
+
+        # Detección reactiva de obstáculos altos (grúa, antena, árbol) durante crucero o retorno
+        if self.state in ['FLYING_OUT', 'RETURNING'] and self.lidar_front_dist < 24.0:
+            # Ignorar si ya estamos muy cerca de una torre (su cúspide es esperada)
+            near_tower = any(math.hypot(self.ekf_x[0] - tx, self.ekf_x[1] - ty) < 25.0 for tx, ty, _ in self.towers)
+            if not near_tower:
+                self.obstacle_avoid_timer = 3.0
+                self.get_logger().warn(
+                    f'[EVASION LIDAR] Obstáculo frontal a {self.lidar_front_dist:.1f} m. Elevando altitud...',
+                    throttle_duration_sec=1.5
+                )
 
         if self.state == 'PAUSED':
             self.pub_cmd.publish(Twist())
@@ -481,96 +540,129 @@ class HybridLineInspector(Node):
             return
 
         cmd = Twist()
+        t0_x, t0_y, t0_h = self.towers[0]
+        t_obj_x, t_obj_y, t_obj_h = self.towers[self.target_towers - 1]
+        t_obj_yaw = self.tower_yaws[self.target_towers - 1]
+        t_obj_top_z = t_obj_h + self.clearance_z
+        t_obj_min_z = max(18.0, t_obj_h - 32.0)
 
+        # 1. DESPEGUE DESDE EL SUELO JUNTO A T1
         if self.state == 'TAKEOFF_ASCEND':
-            cmd, _, ez = self.move_to_point(0.0, self.home_pad_y, self.nominal_alt, target_yaw=0.0, max_xy=5.0, max_z=6.0)
+            cmd, _, ez = self.move_to_point(t0_x, self.home_pad_y, t0_h + self.clearance_z, target_yaw=self.tower_yaws[0], max_xy=5.0, max_z=6.0)
             if abs(ez) < 1.0:
                 self.state = 'TAKEOFF_ALIGN'
 
+        # 2. ALINEACIÓN SOBRE T1
         elif self.state == 'TAKEOFF_ALIGN':
-            cmd, dist_xy, _ = self.move_to_point(0.0, 0.0, self.nominal_alt, target_yaw=0.0, max_xy=10.0)
-            if dist_xy < 1.8:
-                self.last_tower_x = 0.0
-                self.state = 'FLYING_OUT'
-
-        elif self.state == 'FLYING_OUT':
-            self.check_tower_detection()
-            cmd, _, _ = self.move_to_point(self.ekf_x[0] + 40.0, 0.0, self.nominal_alt, target_yaw=0.0, max_xy=self.cruise_speed)
-
-        elif self.state == 'APPROACH_TOWER':
-            cmd, dist_xy, _ = self.move_to_point(self.tower_center_x, 0.0, self.nominal_alt, target_yaw=0.0, max_xy=15.0)
-            if dist_xy < 3.0:
-                self.state = 'ENTER_RIGHT_SIDE'
-
-        elif self.state == 'ENTER_RIGHT_SIDE':
-            tx = self.tower_center_x + self.arc_radius * math.cos(math.radians(50.0))
-            ty = self.arc_radius * math.sin(math.radians(50.0))
-            yaw_t = math.atan2(0.0 - self.ekf_x[1], self.tower_center_x - self.ekf_x[0])
-            cmd, dist_xy, _ = self.move_to_point(tx, ty, self.nominal_alt, target_yaw=yaw_t, max_xy=10.0)
+            cmd, dist_xy, _ = self.move_to_point(t0_x, t0_y, t0_h + self.clearance_z, target_yaw=self.tower_yaws[0], max_xy=10.0)
             if dist_xy < 2.0:
+                self.current_target_idx = 1
+                self.towers_counted = 1
+                self.state = 'FLYING_OUT'
+                self.get_logger().info(f'Iniciando recorrido en mapa [{self.mapa}] hacia T{self.target_towers}...')
+
+        # 3. VUELO DE IDA SIGUIENDO EL CORREDOR (RECTO, CURVO, ALTURAS O CON OBSTÁCULOS)
+        elif self.state == 'FLYING_OUT':
+            tx, ty, th = self.towers[self.current_target_idx]
+            tz = self.span_cruise_alt(self.current_target_idx - 1, self.current_target_idx)
+            cmd, dist_xy, _ = self.move_to_point(tx, ty, tz, max_xy=self.cruise_speed, max_z=7.0)
+
+            if dist_xy < 6.0:
+                self.towers_counted = self.current_target_idx + 1
+                self.get_logger().info(
+                    f'[TORRE ALCANZADA] T{self.towers_counted}/{self.target_towers} en ({tx:.0f}, {ty:.0f}, H={th:.0f}m).'
+                )
+                if self.towers_counted >= self.target_towers:
+                    self.state = 'ENTER_RIGHT_SIDE'
+                    self.get_logger().info('Iniciando inspección bilateral segura en torre objetivo...')
+                else:
+                    self.current_target_idx += 1
+
+        # 4. SALIDA LATERAL DERECHA ORIENTADA AL RUMBO LOCAL DE LA TORRE OBJETIVO
+        elif self.state == 'ENTER_RIGHT_SIDE':
+            ang = t_obj_yaw + math.radians(50.0)
+            tx = t_obj_x + self.arc_radius * math.cos(ang)
+            ty = t_obj_y + self.arc_radius * math.sin(ang)
+            yaw_t = math.atan2(t_obj_y - self.ekf_x[1], t_obj_x - self.ekf_x[0])
+            cmd, dist_xy, _ = self.move_to_point(tx, ty, t_obj_top_z, target_yaw=yaw_t, max_xy=10.0)
+            if dist_xy < 2.2:
                 self.arc_progress = 0.0
                 self.state = 'INSPECT_RIGHT_ARC'
 
+        # 5. INSPECCIÓN HELICOIDAL COSTADO DERECHO (SIN CRUZAR LOS CABLES)
         elif self.state == 'INSPECT_RIGHT_ARC':
             self.arc_progress += self.arc_rate * self.dt
             if self.arc_progress <= 1.0:
-                ang = math.radians(50.0 + 80.0 * self.arc_progress)
-                tz = self.nominal_alt - self.arc_progress * (self.nominal_alt - self.arc_min_z)
+                ang = t_obj_yaw + math.radians(50.0 + 80.0 * self.arc_progress)
+                tz = t_obj_top_z - self.arc_progress * (t_obj_top_z - t_obj_min_z)
             elif self.arc_progress <= 2.0:
                 frac = self.arc_progress - 1.0
-                ang = math.radians(130.0 - 80.0 * frac)
-                tz = self.arc_min_z + frac * (self.nominal_alt - self.arc_min_z)
+                ang = t_obj_yaw + math.radians(130.0 - 80.0 * frac)
+                tz = t_obj_min_z + frac * (t_obj_top_z - t_obj_min_z)
             else:
                 self.state = 'CROSS_OVER_TOP'
                 return
-            tx = self.tower_center_x + self.arc_radius * math.cos(ang)
-            ty = self.arc_radius * math.sin(ang)
-            yaw_t = math.atan2(0.0 - self.ekf_x[1], self.tower_center_x - self.ekf_x[0])
-            cmd, _, _ = self.move_to_point(tx, ty, tz, target_yaw=yaw_t, max_xy=12.0, max_z=5.0)
+            tx = t_obj_x + self.arc_radius * math.cos(ang)
+            ty = t_obj_y + self.arc_radius * math.sin(ang)
+            yaw_t = math.atan2(t_obj_y - self.ekf_x[1], t_obj_x - self.ekf_x[0])
+            cmd, _, _ = self.move_to_point(tx, ty, tz, target_yaw=yaw_t, max_xy=12.0, max_z=6.0)
 
+        # 6. CRUCE POR ENCIMA DE LAS LÍNEAS AL COSTADO IZQUIERDO
         elif self.state == 'CROSS_OVER_TOP':
-            tx = self.tower_center_x + self.arc_radius * math.cos(math.radians(230.0))
-            ty = self.arc_radius * math.sin(math.radians(230.0))
-            yaw_t = math.atan2(0.0 - self.ekf_x[1], self.tower_center_x - self.ekf_x[0])
-            cmd, dist_xy, _ = self.move_to_point(tx, ty, self.nominal_alt, target_yaw=yaw_t, max_xy=12.0)
-            if dist_xy < 2.2 and abs(self.ekf_x[2] - self.nominal_alt) < 1.5:
+            ang = t_obj_yaw + math.radians(230.0)
+            tx = t_obj_x + self.arc_radius * math.cos(ang)
+            ty = t_obj_y + self.arc_radius * math.sin(ang)
+            yaw_t = math.atan2(t_obj_y - self.ekf_x[1], t_obj_x - self.ekf_x[0])
+            cmd, dist_xy, _ = self.move_to_point(tx, ty, t_obj_top_z, target_yaw=yaw_t, max_xy=12.0)
+            if dist_xy < 2.5 and abs(self.ekf_x[2] - t_obj_top_z) < 2.0:
                 self.arc_progress = 0.0
                 self.state = 'INSPECT_LEFT_ARC'
 
+        # 7. INSPECCIÓN HELICOIDAL COSTADO IZQUIERDO
         elif self.state == 'INSPECT_LEFT_ARC':
             self.arc_progress += self.arc_rate * self.dt
             if self.arc_progress <= 1.0:
-                ang = math.radians(230.0 + 80.0 * self.arc_progress)
-                tz = self.nominal_alt - self.arc_progress * (self.nominal_alt - self.arc_min_z)
+                ang = t_obj_yaw + math.radians(230.0 + 80.0 * self.arc_progress)
+                tz = t_obj_top_z - self.arc_progress * (t_obj_top_z - t_obj_min_z)
             elif self.arc_progress <= 2.0:
                 frac = self.arc_progress - 1.0
-                ang = math.radians(310.0 - 80.0 * frac)
-                tz = self.arc_min_z + frac * (self.nominal_alt - self.arc_min_z)
+                ang = t_obj_yaw + math.radians(310.0 - 80.0 * frac)
+                tz = t_obj_min_z + frac * (t_obj_top_z - t_obj_min_z)
             else:
                 self.state = 'EXIT_TO_LINE'
                 return
-            tx = self.tower_center_x + self.arc_radius * math.cos(ang)
-            ty = self.arc_radius * math.sin(ang)
-            yaw_t = math.atan2(0.0 - self.ekf_x[1], self.tower_center_x - self.ekf_x[0])
-            cmd, _, _ = self.move_to_point(tx, ty, tz, target_yaw=yaw_t, max_xy=12.0, max_z=5.0)
+            tx = t_obj_x + self.arc_radius * math.cos(ang)
+            ty = t_obj_y + self.arc_radius * math.sin(ang)
+            yaw_t = math.atan2(t_obj_y - self.ekf_x[1], t_obj_x - self.ekf_x[0])
+            cmd, _, _ = self.move_to_point(tx, ty, tz, target_yaw=yaw_t, max_xy=12.0, max_z=6.0)
 
+        # 8. REINCORPORARSE SOBRE LA TORRE OBJETIVO E INICIAR RETORNO POR EL CORREDOR
         elif self.state == 'EXIT_TO_LINE':
-            cmd, dist_xy, _ = self.move_to_point(self.tower_center_x, 0.0, self.nominal_alt, target_yaw=math.pi, max_xy=10.0)
-            if dist_xy < 2.5:
+            cmd, dist_xy, _ = self.move_to_point(t_obj_x, t_obj_y, t_obj_top_z, target_yaw=t_obj_yaw + math.pi, max_xy=10.0)
+            if dist_xy < 3.0:
+                self.return_target_idx = self.target_towers - 2
                 self.state = 'RETURNING'
+                self.get_logger().info('Retornando por el corredor hacia T1...')
 
+        # 9. RETORNO SIGUIENDO LAS TORRES EN ORDEN INVERSO
         elif self.state == 'RETURNING':
-            cmd, dist_xy, _ = self.move_to_point(0.0, 0.0, self.nominal_alt, max_xy=self.cruise_speed)
-            if dist_xy < 3.5:
-                self.state = 'LANDING_OFFSET'
+            tx, ty, _ = self.towers[self.return_target_idx]
+            tz = self.span_cruise_alt(self.return_target_idx + 1, self.return_target_idx)
+            cmd, dist_xy, _ = self.move_to_point(tx, ty, tz, max_xy=self.cruise_speed, max_z=7.0)
+            if dist_xy < 6.0:
+                if self.return_target_idx == 0:
+                    self.state = 'LANDING_OFFSET'
+                else:
+                    self.return_target_idx -= 1
 
+        # 10. SALIDA LATERAL Y ATERRIZAJE EN SUELO JUNTO A T1
         elif self.state == 'LANDING_OFFSET':
-            cmd, dist_xy, _ = self.move_to_point(0.0, self.home_pad_y, self.nominal_alt, target_yaw=0.0, max_xy=10.0)
+            cmd, dist_xy, _ = self.move_to_point(t0_x, self.home_pad_y, t0_h + self.clearance_z, target_yaw=0.0, max_xy=10.0)
             if dist_xy < 2.0:
                 self.state = 'LANDING_DESCEND'
 
         elif self.state == 'LANDING_DESCEND':
-            cmd, _, ez = self.move_to_point(0.0, self.home_pad_y, self.ground_z, target_yaw=0.0, max_xy=4.0, max_z=6.0)
+            cmd, _, ez = self.move_to_point(t0_x, self.home_pad_y, self.ground_z, target_yaw=0.0, max_xy=4.0, max_z=6.0)
             if abs(ez) < 0.25:
                 self.pub_cmd.publish(Twist())
                 self.publish_tilt_and_gimbal(0.0, 0.0)
@@ -585,7 +677,7 @@ class HybridLineInspector(Node):
         if self.video_writer is not None:
             self.video_writer.release()
             self.video_writer = None
-            self.get_logger().info(f'Video 3D+EKF guardado ({self.frame_count} cuadros) en {self.video_path}')
+            self.get_logger().info(f'Video guardado ({self.frame_count} cuadros) en {self.video_path}')
 
     def destroy_node(self):
         self.finish_video()
